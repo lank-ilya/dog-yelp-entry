@@ -1,20 +1,26 @@
+// Yelp, but the reviewer has four legs and strong opinions about the vacuum.
+// This little script drops one dog-written review into the output folder
+// so the make.fun grader can pick it up as entry.txt.
+
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// A dog reviews the vacuum: a terrifying sock-eating monster that
-// somehow still earns five stars, because dog logic always wins.
-function dogLine(): string {
-  return "The vacuum ate my favorite sock, screamed at me for twenty minutes, and smelled like the couch. Five stars — I nap on it now. ★★★★★";
+// The review itself — the star rating is part of the joke, so it stays inside.
+const reviewText =
+  "The vacuum screamed for twenty minutes, swallowed my favorite sock, and offered zero snacks as an apology. One star — the mailman at least brings interesting smells.";
+
+// A review has to be a real line: something in it, and short enough to read aloud.
+function reviewIsShapedRight(text: string): boolean {
+  const trimmed = text.trim();
+  const oneLineOnly = !text.includes("\n");
+  return trimmed.length >= 1 && trimmed.length <= 200 && oneLineOnly;
 }
 
-const line = dogLine();
-if (line.length < 1 || line.length > 200) {
-  throw new Error(`entry line must be 1-200 characters, got ${line.length}`);
-}
-if (line.trim().length === 0 || line.includes("\n")) {
-  throw new Error("entry line must be a single non-empty line");
+if (!reviewIsShapedRight(reviewText)) {
+  throw new Error("review does not fit the 1-200 character single-line shape");
 }
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), line, "utf8");
+// The grader hands us a folder through the environment; fall back to /output.
+const dropFolder = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(dropFolder, { recursive: true });
+writeFileSync(join(dropFolder, "entry.txt"), reviewText, "utf8");
